@@ -1,5 +1,8 @@
 'use client';
+
 import { useEffect, useState } from 'react';
+import { Alert, Button, Progress, TextInput } from 'flowbite-react';
+import { Plus, RefreshCw } from 'lucide-react';
 import {
   contractConfigured,
   readSavingsState,
@@ -72,7 +75,7 @@ export default function SavingsGoal({ publicKey }: { publicKey: string | null })
       }
       const hash = await submitSignedXDR(signed.signedTxXdr);
       await pollTransaction(hash);
-      setMsg('Contribution recorded on-chain!');
+      setMsg('Contribution recorded on-chain.');
       setAmount('');
       await refresh();
     } catch (e: unknown) {
@@ -84,18 +87,13 @@ export default function SavingsGoal({ publicKey }: { publicKey: string | null })
 
   if (!configured) {
     return (
-      <div className="mt-6 rounded border border-dashed border-gray-300 bg-gray-50 p-6">
-        <h2 className="text-lg font-semibold text-gray-900">Savings Goal (Soroban)</h2>
-        <p className="mt-2 text-sm text-gray-600">
-          No contract deployed yet. Deploy the Rust contract and set its ID to
-          enable this panel:
+      <div className="mt-4 rounded-lg border border-dashed border-slate-700 bg-slate-950/70 p-4">
+        <p className="text-sm text-slate-300">
+          On-chain vault records can be enabled after a Soroban contract ID is
+          configured.
         </p>
-        <pre className="mt-2 overflow-x-auto rounded bg-gray-900 p-3 text-xs text-gray-100">
-          .\scripts\deploy.ps1
-        </pre>
-        <p className="mt-2 text-xs text-gray-500">
-          The script writes <code>NEXT_PUBLIC_CONTRACT_ID</code> into{' '}
-          <code>web/.env.local</code>; restart <code>npm run dev</code> afterward.
+        <p className="mt-2 text-xs text-slate-500">
+          Set NEXT_PUBLIC_CONTRACT_ID after running scripts/deploy.ps1.
         </p>
       </div>
     );
@@ -107,53 +105,57 @@ export default function SavingsGoal({ publicKey }: { publicKey: string | null })
       : 0;
 
   return (
-    <div className="mt-6 rounded border border-gray-200 bg-white p-6">
-      <h2 className="mb-4 text-lg font-semibold text-gray-900">
-        Savings Goal (Soroban)
-      </h2>
-
-      {loading && <p className="text-sm text-gray-400">Reading contract state...</p>}
+    <div className="mt-4 rounded-lg border border-slate-800 bg-slate-950/70 p-4">
+      {loading && <p className="text-sm text-slate-400">Reading contract state...</p>}
 
       {!loading && state && (
         <>
-          <div className="mb-2 flex justify-between text-sm text-gray-600">
+          <div className="mb-2 flex justify-between text-sm text-slate-400">
             <span>Saved: {state.saved}</span>
             <span>Target: {state.target}</span>
           </div>
-          <div className="h-3 w-full overflow-hidden rounded-full bg-gray-200">
-            <div
-              className="h-full rounded-full bg-indigo-600 transition-all"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-          <p className="mt-1 text-right text-xs text-gray-500">{pct}%</p>
+          <Progress
+            progress={pct}
+            color="green"
+            className="[&>div]:bg-gradient-to-r [&>div]:from-emerald-500 [&>div]:via-teal-500 [&>div]:to-cyan-500"
+          />
 
-          <div className="mt-4 flex gap-2">
-            <input
+          <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
+            <TextInput
               type="number"
-              placeholder="Amount to contribute"
+              placeholder="Amount"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="flex-1 rounded border border-gray-300 px-3 py-2 text-gray-900"
+              onChange={(event) => setAmount(event.target.value)}
+              className="border-slate-700 bg-slate-950 text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-emerald-500"
             />
-            <button
+            <Button
               onClick={contribute}
               disabled={busy || !publicKey || !amount}
-              className="rounded bg-indigo-600 px-4 py-2 font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
+              color="success"
+              className="whitespace-nowrap bg-emerald-500 hover:bg-emerald-600"
             >
+              <Plus className="mr-2 h-4 w-4" />
               {busy ? 'Working...' : 'Contribute'}
-            </button>
+            </Button>
           </div>
+          <Button
+            color="light"
+            onClick={refresh}
+            className="mt-3 w-full whitespace-nowrap border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700"
+          >
+            <RefreshCw className="mr-2 h-4 w-4" />
+            Refresh contract state
+          </Button>
           {!publicKey && (
-            <p className="mt-2 text-xs text-gray-500">
-              Connect your wallet to contribute (it signs the Soroban transaction).
+            <p className="mt-2 text-xs text-slate-500">
+              Connect Freighter to contribute on-chain.
             </p>
           )}
         </>
       )}
 
-      {msg && <p className="mt-3 text-sm text-emerald-600">{msg}</p>}
-      {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
+      {msg && <Alert color="success" className="mt-3">{msg}</Alert>}
+      {error && <Alert color="failure" className="mt-3">{error}</Alert>}
     </div>
   );
 }

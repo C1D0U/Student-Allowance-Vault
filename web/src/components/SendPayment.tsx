@@ -1,5 +1,8 @@
 'use client';
+
 import { useState } from 'react';
+import { Alert, Button, Label, Select, TextInput } from 'flowbite-react';
+import { Send } from 'lucide-react';
 import {
   buildPaymentXDR,
   submitSignedXDR,
@@ -18,14 +21,17 @@ type Status =
   | 'error';
 
 const STATUS_LABEL: Record<Status, string> = {
-  idle: 'Send',
-  building: 'Building transaction…',
-  signing: 'Waiting for Freighter…',
-  submitting: 'Submitting…',
-  polling: 'Confirming on-chain…',
-  success: 'Send',
-  error: 'Send',
+  idle: 'Send payment',
+  building: 'Building...',
+  signing: 'Waiting for Freighter...',
+  submitting: 'Submitting...',
+  polling: 'Confirming...',
+  success: 'Send payment',
+  error: 'Send payment',
 };
+
+const fieldClass =
+  'border-slate-700 bg-slate-950 text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-emerald-500';
 
 export default function SendPayment({
   publicKey,
@@ -77,73 +83,73 @@ export default function SendPayment({
   };
 
   return (
-    <div className="mt-6 rounded border border-gray-200 bg-white p-6">
-      <h2 className="mb-4 text-lg font-semibold text-gray-900">Send Payment</h2>
+    <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-4">
+      <h3 className="text-sm font-semibold text-white">Send testnet payment</h3>
 
-      <div className="space-y-4">
+      <div className="mt-4 space-y-3">
         <div>
-          <label className="mb-1 block text-sm text-gray-600">Asset</label>
-          <select
+          <Label className="mb-2 block text-sm text-slate-300">Asset</Label>
+          <Select
             value={asset}
-            onChange={(e) => setAsset(e.target.value as AssetCode)}
-            className="w-full rounded border border-gray-300 px-3 py-2 text-gray-900"
+            onChange={(event) => setAsset(event.target.value as AssetCode)}
+            className={fieldClass}
           >
             <option value="XLM">XLM</option>
-            <option value="USDC">USDC (needs a trustline)</option>
-          </select>
+            <option value="USDC">USDC</option>
+          </Select>
         </div>
 
         <div>
-          <label className="mb-1 block text-sm text-gray-600">
-            Destination address
-          </label>
-          <input
+          <Label className="mb-2 block text-sm text-slate-300">Destination</Label>
+          <TextInput
             type="text"
-            placeholder="G… (must be an existing funded testnet account)"
+            placeholder="G... funded testnet account"
             value={destination}
-            onChange={(e) => setDestination(e.target.value)}
-            className="w-full rounded border border-gray-300 px-3 py-2 font-mono text-sm text-gray-900"
+            onChange={(event) => setDestination(event.target.value)}
+            className={fieldClass}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-sm text-gray-600">Amount</label>
-          <input
+          <Label className="mb-2 block text-sm text-slate-300">Amount</Label>
+          <TextInput
             type="number"
             placeholder="0.00"
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="w-full rounded border border-gray-300 px-3 py-2 text-gray-900"
+            onChange={(event) => setAmount(event.target.value)}
+            className={fieldClass}
           />
         </div>
 
-        <button
+        <Button
           onClick={handleSend}
           disabled={busy || !destination || !amount}
-          className="w-full rounded bg-emerald-600 py-3 font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
+          color="success"
+          className="w-full whitespace-nowrap bg-emerald-500 hover:bg-emerald-600"
         >
+          <Send className="mr-2 h-4 w-4" />
           {STATUS_LABEL[status]}
-        </button>
+        </Button>
       </div>
 
       {status === 'success' && (
-        <div className="mt-4 rounded border border-emerald-200 bg-emerald-50 p-3">
-          <p className="font-medium text-emerald-700">Payment confirmed!</p>
+        <Alert color="success" className="mt-4">
+          Payment confirmed.{' '}
           <a
             href={`https://stellar.expert/explorer/testnet/tx/${txHash}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="break-all text-sm text-indigo-600 hover:underline"
+            className="font-medium underline"
           >
-            View on Stellar Expert →
+            View transaction
           </a>
-        </div>
+        </Alert>
       )}
 
       {status === 'error' && (
-        <div className="mt-4 rounded border border-red-200 bg-red-50 p-3">
-          <p className="text-sm text-red-700">{errorMsg}</p>
-        </div>
+        <Alert color="failure" className="mt-4">
+          {errorMsg}
+        </Alert>
       )}
     </div>
   );

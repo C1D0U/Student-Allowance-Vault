@@ -1,5 +1,8 @@
 'use client';
+
 import { useState } from 'react';
+import { Button } from 'flowbite-react';
+import { Sparkles } from 'lucide-react';
 import { fundTestnetAccount } from '@/lib/stellar';
 
 export default function FundAccount({
@@ -27,14 +30,16 @@ export default function FundAccount({
 
   return (
     <div>
-      <button
+      <Button
         onClick={fund}
         disabled={loading}
-        className="rounded bg-amber-400 px-3 py-1.5 text-sm font-medium text-amber-950 transition-colors hover:bg-amber-500 disabled:opacity-50"
+        color="warning"
+        className="w-full whitespace-nowrap bg-amber-400 text-amber-950 hover:bg-amber-500"
       >
-        {loading ? 'Funding…' : 'Fund with Friendbot (testnet)'}
-      </button>
-      {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
+        <Sparkles className="mr-2 h-4 w-4" />
+        {loading ? 'Funding...' : 'Fund with Friendbot'}
+      </Button>
+      {error && <p className="mt-2 text-sm text-red-300">{error}</p>}
     </div>
   );
 }

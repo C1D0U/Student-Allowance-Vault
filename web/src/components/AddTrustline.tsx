@@ -1,5 +1,8 @@
 'use client';
+
 import { useState } from 'react';
+import { Button } from 'flowbite-react';
+import { BadgePlus } from 'lucide-react';
 import { buildAddUsdcTrustlineXDR } from '@/lib/trustline';
 import { signAndSubmit } from '@/lib/sign';
 
@@ -30,19 +33,21 @@ export default function AddTrustline({
   };
 
   if (status === 'done') {
-    return <p className="text-sm text-emerald-600">USDC trustline added.</p>;
+    return <p className="text-sm text-emerald-300">USDC trustline added.</p>;
   }
 
   return (
     <div>
-      <button
+      <Button
         onClick={add}
         disabled={status === 'working'}
-        className="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50"
+        color="light"
+        className="w-full whitespace-nowrap border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700"
       >
-        {status === 'working' ? 'Adding USDC trustline…' : 'Add USDC trustline'}
-      </button>
-      {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
+        <BadgePlus className="mr-2 h-4 w-4" />
+        {status === 'working' ? 'Adding trustline...' : 'Add USDC trustline'}
+      </Button>
+      {error && <p className="mt-2 text-sm text-red-300">{error}</p>}
     </div>
   );
 }

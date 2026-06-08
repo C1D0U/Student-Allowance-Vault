@@ -1,5 +1,8 @@
 'use client';
+
 import { useState } from 'react';
+import { Button } from 'flowbite-react';
+import { Copy, LogOut, Wallet } from 'lucide-react';
 import type { WalletState } from '@/hooks/useWallet';
 
 export default function ConnectWallet({
@@ -20,18 +23,20 @@ export default function ConnectWallet({
 
   if (publicKey) {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={copy}
           title="Copy full address"
-          className="rounded bg-gray-100 px-3 py-1 font-mono text-sm text-gray-700 transition-colors hover:bg-gray-200"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-200 transition-colors hover:border-emerald-500 hover:text-emerald-300"
         >
-          {copied ? 'Copied!' : `${publicKey.slice(0, 6)}…${publicKey.slice(-6)}`}
+          <Copy className="h-4 w-4" />
+          {copied ? 'Copied' : `${publicKey.slice(0, 6)}...${publicKey.slice(-6)}`}
         </button>
         <button
           onClick={disconnect}
-          className="text-sm text-red-500 hover:underline"
+          className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-300 transition hover:bg-red-500/10"
         >
+          <LogOut className="h-4 w-4" />
           Disconnect
         </button>
       </div>
@@ -39,15 +44,17 @@ export default function ConnectWallet({
   }
 
   return (
-    <div className="text-right">
-      <button
+    <div className="text-left lg:text-right">
+      <Button
         onClick={connect}
         disabled={connecting}
-        className="rounded bg-indigo-600 px-4 py-2 text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
+        color="success"
+        className="whitespace-nowrap bg-emerald-500 hover:bg-emerald-600"
       >
-        {connecting ? 'Connecting…' : 'Connect Freighter'}
-      </button>
-      {error && <p className="mt-2 max-w-xs text-sm text-red-500">{error}</p>}
+        <Wallet className="mr-2 h-4 w-4" />
+        {connecting ? 'Connecting...' : 'Connect Freighter'}
+      </Button>
+      {error && <p className="mt-2 max-w-xs text-sm text-red-300">{error}</p>}
     </div>
   );
 }
