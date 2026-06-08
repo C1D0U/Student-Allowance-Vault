@@ -8,7 +8,6 @@ import {
   Card,
   Label,
   Progress,
-  Select,
   Table,
   TableBody,
   TableCell,
@@ -30,6 +29,7 @@ import {
 import AddTrustline from '@/components/AddTrustline';
 import BalanceCard from '@/components/BalanceCard';
 import ConnectWallet from '@/components/ConnectWallet';
+import DarkSelect from '@/components/DarkSelect';
 import FundAccount from '@/components/FundAccount';
 import SavingsGoal from '@/components/SavingsGoal';
 import SendPayment from '@/components/SendPayment';
@@ -47,6 +47,16 @@ import { CONTRACT_ID, NETWORK_PASSPHRASE } from '@/lib/stellar';
 const fieldClass =
   'border-slate-700 bg-slate-950 text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-emerald-500';
 const panelClass = 'border border-slate-800 bg-slate-900/80 shadow-xl shadow-black/10';
+const actionButtonClass =
+  'h-[42px] whitespace-nowrap px-4 bg-emerald-500 hover:bg-emerald-600';
+const allowancePeriodOptions = [
+  { value: 'weekly', label: 'Weekly' },
+  { value: 'monthly', label: 'Monthly' },
+] satisfies { value: AllowancePeriod; label: string }[];
+const expenseCategoryOptions = EXPENSE_CATEGORIES.map((category) => ({
+  value: category,
+  label: category,
+}));
 
 export default function Home() {
   const wallet = useWallet();
@@ -285,16 +295,11 @@ export default function Home() {
                     />
                   </Field>
                   <Field label="Allowance period">
-                    <Select
+                    <DarkSelect
                       value={allowancePeriod}
-                      onChange={(event) =>
-                        setAllowancePeriodDraft(event.target.value as AllowancePeriod)
-                      }
-                      className={fieldClass}
-                    >
-                      <option value="weekly">Weekly</option>
-                      <option value="monthly">Monthly</option>
-                    </Select>
+                      options={allowancePeriodOptions}
+                      onChange={setAllowancePeriodDraft}
+                    />
                   </Field>
                   <Field label="Savings target percentage">
                     <TextInput
@@ -311,7 +316,7 @@ export default function Home() {
                   <Button
                     color="success"
                     onClick={saveAllowance}
-                    className="w-full whitespace-nowrap bg-emerald-500 hover:bg-emerald-600"
+                    className={`w-full ${actionButtonClass}`}
                   >
                     Save allowance
                   </Button>
@@ -342,7 +347,7 @@ export default function Home() {
                       className={fieldClass}
                     />
                   </Field>
-                  <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+                  <div className="grid items-end gap-4 sm:grid-cols-[1fr_auto]">
                     <Field label="Savings amount">
                       <TextInput
                         type="number"
@@ -353,11 +358,11 @@ export default function Home() {
                         className={fieldClass}
                       />
                     </Field>
-                    <div className="flex items-end">
+                    <div className="flex items-end pt-1">
                       <Button
                         color="success"
                         onClick={addSavings}
-                        className="w-full whitespace-nowrap bg-emerald-500 hover:bg-emerald-600 sm:w-auto"
+                        className={`w-full sm:w-auto ${actionButtonClass}`}
                       >
                         <Plus className="mr-2 h-4 w-4" />
                         Add savings
@@ -396,21 +401,13 @@ export default function Home() {
                     placeholder="120"
                     className={fieldClass}
                   />
-                </Field>
+                  </Field>
                 <Field label="Category">
-                  <Select
+                  <DarkSelect
                     value={expenseCategory}
-                    onChange={(event) =>
-                      setExpenseCategory(event.target.value as ExpenseCategory)
-                    }
-                    className={fieldClass}
-                  >
-                    {EXPENSE_CATEGORIES.map((category) => (
-                      <option key={category} value={category}>
-                        {category}
-                      </option>
-                    ))}
-                  </Select>
+                    options={expenseCategoryOptions}
+                    onChange={setExpenseCategory}
+                  />
                 </Field>
                 <Field label="Date">
                   <TextInput
@@ -421,7 +418,7 @@ export default function Home() {
                   />
                 </Field>
               </div>
-              <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_auto]">
+              <div className="mt-5 grid items-end gap-4 lg:grid-cols-[1fr_auto]">
                 <Field label="Optional note">
                   <Textarea
                     rows={2}
@@ -431,11 +428,11 @@ export default function Home() {
                     className={fieldClass}
                   />
                 </Field>
-                <div className="flex items-end">
+                <div className="flex items-end pt-1">
                   <Button
                     color="success"
                     onClick={addExpense}
-                    className="w-full whitespace-nowrap bg-emerald-500 hover:bg-emerald-600 lg:w-auto"
+                    className={`w-full lg:w-auto ${actionButtonClass}`}
                   >
                     <Plus className="mr-2 h-4 w-4" />
                     Add expense

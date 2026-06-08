@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Alert, Button, Label, Select, TextInput } from 'flowbite-react';
+import { Alert, Button, Label, TextInput } from 'flowbite-react';
 import { Send } from 'lucide-react';
+import DarkSelect from '@/components/DarkSelect';
 import {
   buildPaymentXDR,
   submitSignedXDR,
@@ -32,6 +33,10 @@ const STATUS_LABEL: Record<Status, string> = {
 
 const fieldClass =
   'border-slate-700 bg-slate-950 text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-emerald-500';
+const assetOptions = [
+  { value: 'XLM', label: 'XLM' },
+  { value: 'USDC', label: 'USDC' },
+] satisfies { value: AssetCode; label: string }[];
 
 export default function SendPayment({
   publicKey,
@@ -89,14 +94,11 @@ export default function SendPayment({
       <div className="mt-4 space-y-3">
         <div>
           <Label className="mb-2 block text-sm text-slate-300">Asset</Label>
-          <Select
+          <DarkSelect
             value={asset}
-            onChange={(event) => setAsset(event.target.value as AssetCode)}
-            className={fieldClass}
-          >
-            <option value="XLM">XLM</option>
-            <option value="USDC">USDC</option>
-          </Select>
+            options={assetOptions}
+            onChange={setAsset}
+          />
         </div>
 
         <div>
